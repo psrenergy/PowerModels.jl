@@ -201,6 +201,11 @@ function expression_qg_cost_deficit(pm::AbstractPowerModel; report::Bool=true)
             end
             push!(deficit_ids, i)
 
+            if pm isa AbstractActivePowerModel
+                qg_cost[i] = 0.0
+                continue
+            end
+
             qg = var(pm, n, :qg, i)
             qg_abs_ub = max(abs(gen["qmin"]), abs(gen["qmax"]))
 
