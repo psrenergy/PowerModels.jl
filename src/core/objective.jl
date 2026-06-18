@@ -214,15 +214,7 @@ function expression_qg_cost_deficit(pm::AbstractPowerModel; report::Bool=true)
 
             qg_abs_terms = JuMP.VariableRef[qg_abs]
 
-            if gen["model"] == 1
-                points = calc_pwl_points(gen["ncost"], gen["cost"], 0.0, qg_abs_ub)
-                qg_cost[i] = _pwl_cost_expression(pm, qg_abs_terms, points, nw=n, id=i, var_name="qg")
-            elseif gen["model"] == 2
-                cost_rev = reverse(gen["cost"])
-                qg_cost[i] = _polynomial_cost_expression(pm, qg_abs_terms, cost_rev, nw=n, id=i, var_name="qg")
-            else
-                @_error("Only cost models of types 1 and 2 are supported at this time, given cost model type of $(gen["model"]) on generator $(i)")
-            end
+            qg_cost[i] = _polynomial_cost_expression(pm, qg_abs_terms, [0.0, 1.0], nw=n, id=i, var_name="qg")
         end
 
         report && sol_component_value(pm, n, :gen, :qg_cost, deficit_ids, qg_cost)
