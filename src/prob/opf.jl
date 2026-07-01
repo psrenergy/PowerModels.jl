@@ -48,6 +48,50 @@ function build_opf(pm::AbstractPowerModel)
 end
 
 
+""
+function solve_opf_qg_cost_deficit(file, model_type::Type, optimizer; kwargs...)
+    return solve_model(file, model_type, optimizer, build_opf_qg_cost_deficit; kwargs...)
+end
+
+"""
+    build_opf_qg_cost_deficit(pm::AbstractPowerModel)
+
+Same as `build_opf`, except the objective only minimizes the reactive power deficit cost.
+"""
+function build_opf_qg_cost_deficit(pm::AbstractPowerModel)
+    variable_bus_voltage(pm)
+    variable_gen_power(pm)
+    variable_branch_power(pm)
+    variable_dcline_power(pm)
+
+    objective_min_qg_cost_deficit(pm)
+
+    constraint_model_voltage(pm)
+
+    for i in ids(pm, :ref_buses)
+        constraint_theta_ref(pm, i)
+    end
+
+    for i in ids(pm, :bus)
+        constraint_power_balance(pm, i)
+    end
+
+    for i in ids(pm, :branch)
+        constraint_ohms_yt_from(pm, i)
+        constraint_ohms_yt_to(pm, i)
+
+        constraint_voltage_angle_difference(pm, i)
+
+        constraint_thermal_limit_from(pm, i)
+        constraint_thermal_limit_to(pm, i)
+    end
+
+    for i in ids(pm, :dcline)
+        constraint_dcline_power_losses(pm, i)
+    end
+end
+
+
 
 "a toy example of how to model with multi-networks"
 function solve_mn_opf(file, model_type::Type, optimizer; kwargs...)

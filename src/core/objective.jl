@@ -31,6 +31,20 @@ end
 
 
 """
+    objective_min_qg_cost_deficit(pm::AbstractPowerModel; kwargs...)
+"""
+function objective_min_qg_cost_deficit(pm::AbstractPowerModel; kwargs...)
+    expression_qg_cost_deficit(pm; kwargs...)
+
+    return JuMP.@objective(pm.model, Min,
+        sum(
+            sum( var(pm, n, :qg_cost, i) for (i,gen) in nw_ref[:gen] if startswith(get(gen, "name", ""), "deficit"); init=0.0)
+        for (n, nw_ref) in nws(pm))
+    )
+end
+
+
+"""
 cleans up raw pwl cost points in preparation for building a mathamatical model.
 
 The key mathematical properties,
